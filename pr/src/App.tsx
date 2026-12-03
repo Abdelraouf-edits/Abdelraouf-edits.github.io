@@ -1,7 +1,4 @@
 import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect } from "react";
 import Lenis from "lenis";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -10,7 +7,6 @@ import Index from "./pages/Index";
 import { prefersReducedMotion } from "@/lib/motion";
 import NotFound from "./pages/NotFound";
 
-const queryClient = new QueryClient();
 
 // The site has a single page; GitHub Pages serves public/404.html for
 // unknown paths, so this only matters for the dev/preview servers.
@@ -55,13 +51,11 @@ const App = () => {
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        {isHomePath(window.location.pathname) ? <Index /> : <NotFound />}
-      </TooltipProvider>
-    </QueryClientProvider>
+    <>
+      {/* Toasts for the contact form */}
+      <Toaster />
+      {isHomePath(window.location.pathname) ? <Index /> : <NotFound />}
+    </>
   );
 };
 
