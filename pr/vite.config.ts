@@ -14,7 +14,7 @@ const CONTENT_SECURITY_POLICY = [
   "font-src 'self'",
   "img-src 'self' data: https://*.streamable.com",
   "media-src 'self' https://*.streamable.com",
-  "frame-src https://streamable.com https://www.youtube-nocookie.com",
+  "frame-src https://streamable.com",
   "connect-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",

@@ -1,7 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { ExternalLink, Play, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useEffect, useRef, memo, useMemo, useCallback } from "react";
-import CustomVideoPlayer from "@/components/ui/CustomVideoPlayer";
 import CustomStreamablePlayer from "@/components/ui/CustomStreamablePlayer";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -35,19 +34,11 @@ const ReelCard = memo(({
       {/* Video Container */}
       <div className="aspect-[9/16] shrink-0 bg-gradient-to-br from-muted to-muted/50 relative overflow-hidden rounded-t-xl">
         {playingVideo === reel.embedId ? (
-          reel.platform === "streamable" ? (
-            <CustomStreamablePlayer 
-              videoId={reel.embedId}
-              title={reel.title}
-              onLeaveViewport={() => onStop(reel.embedId)}
-            />
-          ) : (
-            <CustomVideoPlayer 
-              videoId={reel.embedId}
-              thumbnail={reel.thumbnail}
-              title={reel.title}
-            />
-          )
+          <CustomStreamablePlayer 
+            videoId={reel.embedId}
+            title={reel.title}
+            onLeaveViewport={() => onStop(reel.embedId)}
+          />
         ) : (
           <div 
             className="relative w-full h-full cursor-pointer"
@@ -392,19 +383,11 @@ const Work = () => {
                 {/* Video Container */}
                 <div className="aspect-video bg-gradient-to-br from-muted to-muted/50 relative overflow-hidden rounded-t-xl">
                   {playingVideo === `project-${index}` ? (
-                    project.platform === "streamable" ? (
-                      <CustomStreamablePlayer 
-                        videoId={project.embedId}
-                        title={project.title}
-                        onLeaveViewport={() => stopVideo(`project-${index}`)}
-                      />
-                    ) : (
-                      <CustomVideoPlayer 
-                        videoId={project.embedId}
-                        thumbnail={project.thumbnail}
-                        title={project.title}
-                      />
-                    )
+                    <CustomStreamablePlayer 
+                      videoId={project.embedId}
+                      title={project.title}
+                      onLeaveViewport={() => stopVideo(`project-${index}`)}
+                    />
                   ) : (
                     <div 
                       className="relative w-full h-full cursor-pointer"
