@@ -2,7 +2,6 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { useEffect } from "react";
 import Lenis from "lenis";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -11,6 +10,10 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
+
+// The site has a single page; GitHub Pages serves public/404.html for
+// unknown paths, so this only matters for the dev/preview servers.
+const isHomePath = (pathname: string) => pathname === "/" || pathname === "/index.html";
 
 const App = () => {
   // Optimized Lenis smooth scrolling configuration
@@ -47,13 +50,7 @@ const App = () => {
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
+        {isHomePath(window.location.pathname) ? <Index /> : <NotFound />}
       </TooltipProvider>
     </QueryClientProvider>
   );
