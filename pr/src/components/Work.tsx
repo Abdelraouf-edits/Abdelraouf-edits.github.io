@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { ExternalLink, Play, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState, useEffect, useRef, memo, useMemo } from "react";
+import { useState, useEffect, useRef, memo, useMemo, useCallback } from "react";
 import CustomVideoPlayer from "@/components/ui/CustomVideoPlayer";
 import CustomStreamablePlayer from "@/components/ui/CustomStreamablePlayer";
 import gsap from "gsap";
@@ -14,12 +14,14 @@ const ReelCard = memo(({
   reel, 
   index, 
   playingVideo, 
-  onPlayClick 
+  onPlayClick,
+  onStop,
 }: {
   reel: Video,
   index: number,
   playingVideo: string | null,
-  onPlayClick: (id: string) => void
+  onPlayClick: (id: string) => void,
+  onStop: (id: string) => void,
 }) => (
   <div 
     key={index}
@@ -36,8 +38,8 @@ const ReelCard = memo(({
           reel.platform === "streamable" ? (
             <CustomStreamablePlayer 
               videoId={reel.embedId}
-              thumbnail={reel.thumbnail}
               title={reel.title}
+              onLeaveViewport={() => onStop(reel.embedId)}
             />
           ) : (
             <CustomVideoPlayer 
@@ -88,6 +90,8 @@ ReelCard.displayName = 'ReelCard';
 
 const Work = () => {
   const [playingVideo, setPlayingVideo] = useState<string | null>(null);
+  // Only clear the player that asked; another video may have started meanwhile.
+  const stopVideo = useCallback((id: string) => setPlayingVideo((current) => (current === id ? null : current)), []);
   const [projectsPage, setProjectsPage] = useState(0);
   const sectionRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
@@ -391,8 +395,8 @@ const Work = () => {
                     project.platform === "streamable" ? (
                       <CustomStreamablePlayer 
                         videoId={project.embedId}
-                        thumbnail={project.thumbnail}
                         title={project.title}
+                        onLeaveViewport={() => stopVideo(`project-${index}`)}
                       />
                     ) : (
                       <CustomVideoPlayer 
@@ -529,9 +533,10 @@ const Work = () => {
                       index={index}
                       playingVideo={playingVideo}
                       onPlayClick={setPlayingVideo}
+                      onStop={stopVideo}
                     />
                   ))
-                ), [playingVideo])}
+                ), [playingVideo, stopVideo])}
               </div>
             </div>
           </div>
@@ -579,6 +584,7 @@ const Work = () => {
                     index={index}
                     playingVideo={playingVideo}
                     onPlayClick={setPlayingVideo}
+                    onStop={stopVideo}
                   />
                 ))}
               </div>
