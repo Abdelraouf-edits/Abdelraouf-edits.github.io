@@ -7,6 +7,7 @@ import Lenis from "lenis";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import gsap from "gsap";
 import Index from "./pages/Index";
+import { prefersReducedMotion } from "@/lib/motion";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -16,33 +17,41 @@ const queryClient = new QueryClient();
 const isHomePath = (pathname: string) => pathname === "/" || pathname === "/index.html";
 
 const App = () => {
-  // Optimized Lenis smooth scrolling configuration
+  // Smooth wheel scrolling on desktop. Touch scrolling stays native (syncTouch off):
+  // phones scroll on the compositor thread, which is smoother than JS-driven scrolling.
+  // Skipped entirely when the visitor prefers reduced motion.
   useEffect(() => {
+    ScrollTrigger.config({ ignoreMobileResize: true });
+    if (prefersReducedMotion()) return;
+
     const lenis = new Lenis({
       duration: 1.0,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       smoothWheel: true,
       wheelMultiplier: 0.8,
-      touchMultiplier: 1.5,
       infinite: false,
-      syncTouch: true,
+      syncTouch: false,
     });
 
-    // Correct Lenis + GSAP ScrollTrigger integration (no scrollerProxy)
     lenis.on('scroll', ScrollTrigger.update);
-
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
+    const raf = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
-    document.fonts.ready.then(() => ScrollTrigger.refresh());
-
     return () => {
+      gsap.ticker.remove(raf);
       lenis.destroy();
-      gsap.ticker.remove((time) => lenis.raf(time * 1000));
     };
+  }, []);
+
+  // Recalculate pinned sections once fonts and images have settled.
+  useEffect(() => {
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts?.ready.then(refresh);
+    if (document.readyState === 'complete') return;
+    window.addEventListener('load', refresh, { once: true });
+    return () => window.removeEventListener('load', refresh);
   }, []);
 
   return (

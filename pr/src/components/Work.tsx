@@ -158,14 +158,6 @@ const Work = () => {
       });
     }, reelsPinRef);
 
-    if (document.readyState === 'complete') {
-      // Already loaded — defer one frame to let layout settle
-      requestAnimationFrame(() => ScrollTrigger.refresh());
-    } else {
-      const onLoad = () => ScrollTrigger.refresh();
-      window.addEventListener('load', onLoad, { once: true });
-    }
-
     return () => {
       ctx.revert();
     };
@@ -218,14 +210,6 @@ const Work = () => {
         },
       });
     }, entertainmentPinRef);
-
-    if (document.readyState === 'complete') {
-      // Already loaded — defer one frame to let layout settle
-      requestAnimationFrame(() => ScrollTrigger.refresh());
-    } else {
-      const onLoad = () => ScrollTrigger.refresh();
-      window.addEventListener('load', onLoad, { once: true });
-    }
 
     return () => {
       ctx.revert();
