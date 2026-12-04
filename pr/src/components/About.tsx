@@ -127,7 +127,7 @@ const About = () => {
               <div className="relative w-80 h-80 md:w-96 md:h-96 lg:w-[28rem] lg:h-[28rem] rounded-full overflow-hidden border-4 border-primary/30 group-hover:border-primary/50 transition-all duration-500 shadow-2xl">
                 <img 
                   src="/abdo-pfp-448.webp"
-                  srcSet="/abdo-pfp-448.webp 448w, /abdo-pfp-896.webp 896w"
+                  srcSet="/abdo-pfp-448.webp 448w, /abdo-pfp-640.webp 640w, /abdo-pfp-896.webp 896w"
                   sizes="(min-width: 1024px) 448px, (min-width: 768px) 384px, 320px"
                   width={448}
                   height={448}
