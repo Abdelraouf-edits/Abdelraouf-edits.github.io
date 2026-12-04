@@ -22,6 +22,11 @@ the private Video Manager app, which commits this file through the GitHub API. E
 by hand works too. Only Streamable links are accepted: `src/data/videos.ts` drops any entry
 that fails validation.
 
+Thumbnails: `npm run build` downloads each video's Streamable thumbnail and writes small WebP
+copies at a few widths (`plugins/streamable-thumbnails.ts`), so phones get ~360 KiB of
+thumbnails instead of ~1.2 MB. If Streamable can't be reached the build still succeeds and those
+cards use the original image. `npm run dev` always uses the originals.
+
 ## Deploy
 
 Every push to `main` runs `.github/workflows/deploy.yml`, which builds `pr/` and publishes

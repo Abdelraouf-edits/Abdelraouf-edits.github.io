@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import streamableThumbnails from "./plugins/streamable-thumbnails";
 
 // Content-Security-Policy for the built site. GitHub Pages can't send custom
 // headers, so it goes in a <meta> tag. Injected only into production builds:
@@ -53,7 +54,7 @@ export default defineConfig({
   server: {
     port: 8080,
   },
-  plugins: [react(), contentSecurityPolicy(), preloadMainFont()],
+  plugins: [react(), streamableThumbnails(), contentSecurityPolicy(), preloadMainFont()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

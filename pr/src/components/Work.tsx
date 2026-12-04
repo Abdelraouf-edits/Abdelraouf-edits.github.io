@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/card";
 import { ExternalLink, Play, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useEffect, useRef, memo, useMemo, useCallback } from "react";
 import CustomStreamablePlayer from "@/components/ui/CustomStreamablePlayer";
+import VideoThumbnail from "@/components/ui/VideoThumbnail";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { projects, reels, entertainmentReels, type Video } from "@/data/videos";
@@ -46,12 +47,11 @@ const ReelCard = memo(({
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPlayClick(reel.embedId); } }}
           >
             {/* Thumbnail */}
-            <img 
+            <VideoThumbnail
               src={reel.thumbnail}
               alt={reel.title}
+              sizes="(min-width: 768px) 318px, 258px"
               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-              loading="lazy"
-              decoding="async"
             />
             
             {/* Gradient Overlays */}
@@ -398,13 +398,12 @@ const Work = () => {
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPlayingVideo(`project-${project.embedId}`); } }}
                     >
                       {/* Thumbnail */}
-                      <img 
+                      <VideoThumbnail
                         src={project.thumbnail}
                         alt={project.title}
+                        sizes="(min-width: 1366px) 592px, (min-width: 1024px) 44vw, 90vw"
                         className="w-full h-full object-cover transition-transform duration-400 group-hover:scale-105"
-                        loading="lazy"
-                        decoding="async"
-                                />
+                      />
                       
                       {/* Gradient Overlays */}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-300" />
