@@ -12,19 +12,16 @@ gsap.registerPlugin(ScrollTrigger);
 // Optimized Reel Card with proper memoization and performance hints
 const ReelCard = memo(({ 
   reel, 
-  index, 
   playingVideo, 
   onPlayClick,
   onStop,
 }: {
   reel: Video,
-  index: number,
   playingVideo: string | null,
   onPlayClick: (id: string) => void,
   onStop: (id: string) => void,
 }) => (
   <div 
-    key={index}
     className="group relative w-[260px] md:w-[320px] flex-shrink-0 h-full"
   >
     {/* Optimized background glow - no blur */}
@@ -42,7 +39,11 @@ const ReelCard = memo(({
         ) : (
           <div 
             className="relative w-full h-full cursor-pointer"
+            role="button"
+            tabIndex={0}
+            aria-label={`Play ${reel.title}`}
             onClick={() => onPlayClick(reel.embedId)}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPlayClick(reel.embedId); } }}
           >
             {/* Thumbnail */}
             <img 
@@ -372,7 +373,7 @@ const Work = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-32" ref={projectsRef}>
             {currentProjects.map((project, index) => (
             <div 
-              key={index}
+              key={project.embedId}
               className="group relative"
             >
               {/* Optimized background glow */}
@@ -381,16 +382,20 @@ const Work = () => {
               <Card className="relative overflow-hidden bg-card/90 border-2 border-border/50 hover:border-primary/40 transition-colors duration-300 transition-shadow cursor-pointer rounded-2xl shadow-xl hover:shadow-[0_0_32px_6px_hsl(var(--primary)/0.18)]">
                 {/* Video Container */}
                 <div className="aspect-video bg-gradient-to-br from-muted to-muted/50 relative overflow-hidden rounded-t-xl">
-                  {playingVideo === `project-${index}` ? (
+                  {playingVideo === `project-${project.embedId}` ? (
                     <CustomStreamablePlayer 
                       videoId={project.embedId}
                       title={project.title}
-                      onLeaveViewport={() => stopVideo(`project-${index}`)}
+                      onLeaveViewport={() => stopVideo(`project-${project.embedId}`)}
                     />
                   ) : (
                     <div 
                       className="relative w-full h-full cursor-pointer"
-                      onClick={() => setPlayingVideo(`project-${index}`)}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Play ${project.title}`}
+                      onClick={() => setPlayingVideo(`project-${project.embedId}`)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPlayingVideo(`project-${project.embedId}`); } }}
                     >
                       {/* Thumbnail */}
                       <img 
@@ -441,6 +446,7 @@ const Work = () => {
                     
                     <button
                       className="p-2 rounded-full bg-muted/50 hover:bg-primary/20 border border-border hover:border-primary/50 transition-all duration-300 group/btn"
+                      aria-label={`Open ${project.title} on Streamable`}
                       onClick={(e) => {
                         e.stopPropagation();
                         window.open(project.videoUrl, '_blank', 'noopener,noreferrer');
@@ -507,11 +513,10 @@ const Work = () => {
                 style={{ width: 'max-content' }}
               >
                 {useMemo(() => (
-                  [...reels].reverse().map((reel, index) => (
+                  [...reels].reverse().map((reel) => (
                     <ReelCard
                       key={`reel-${reel.embedId}`}
                       reel={reel}
-                      index={index}
                       playingVideo={playingVideo}
                       onPlayClick={setPlayingVideo}
                       onStop={stopVideo}
@@ -558,11 +563,10 @@ const Work = () => {
                 className="flex gap-6 pr-8 will-change-transform"
                 style={{ width: 'max-content' }}
               >
-                {[...entertainmentReels].reverse().map((reel, index) => (
+                {[...entertainmentReels].reverse().map((reel) => (
                   <ReelCard
                     key={`entertainment-${reel.embedId}`}
                     reel={reel}
-                    index={index}
                     playingVideo={playingVideo}
                     onPlayClick={setPlayingVideo}
                     onStop={stopVideo}
