@@ -5,7 +5,20 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Birthday: 27 July 2006. The age is worked out in the visitor's browser, so it
+// goes up by itself on every birthday without editing the site.
+const BIRTH_YEAR = 2006;
+const BIRTH_MONTH = 7; // July
+const BIRTH_DAY = 27;
+
+const ageOn = (date: Date) => {
+  const month = date.getMonth() + 1;
+  const hadBirthdayThisYear = month > BIRTH_MONTH || (month === BIRTH_MONTH && date.getDate() >= BIRTH_DAY);
+  return date.getFullYear() - BIRTH_YEAR - (hadBirthdayThisYear ? 0 : 1);
+};
+
 const About = () => {
+  const age = ageOn(new Date());
   const sectionRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
@@ -100,7 +113,7 @@ const About = () => {
           {/* Text Content */}
           <div className="space-y-6 text-lg md:text-xl leading-relaxed" ref={textRef}>
             <p className="text-foreground font-light backdrop-blur-sm bg-card/20 p-6 rounded-2xl border border-border/30 hover:border-primary/50 transition-all duration-500 hover-lift">
-              I'm a <span className="text-primary font-medium">19-year-old creative</span> passionate 
+              I'm a <span className="text-primary font-medium">{age}-year-old creative</span> passionate 
               about turning ideas into motion.
             </p>
             
