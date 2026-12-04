@@ -235,7 +235,7 @@ const Contact = () => {
             </a>
           </div>
           <p className="text-muted-foreground text-sm">
-            Or email me directly at: <a href="mailto:abdo159001@gmail.com" className="text-primary hover:underline">abdo159001@gmail.com</a>
+            Or email me directly at: <a href="mailto:abdo159001@gmail.com" className="text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary">abdo159001@gmail.com</a>
           </p>
         </div>
       </div>
