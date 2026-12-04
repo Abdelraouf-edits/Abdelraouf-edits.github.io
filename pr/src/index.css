@@ -145,13 +145,6 @@ All colors MUST be HSL.
     -webkit-overflow-scrolling: touch;
   }
 
-  /* GPU acceleration for transform-based animations */
-  .gpu-accelerate {
-    transform: translate3d(0, 0, 0);
-    backface-visibility: hidden;
-    perspective: 1000px;
-  }
-  
   /* Optimize horizontal scroll containers */
 
   /* Optimize flex containers */
@@ -165,15 +158,9 @@ All colors MUST be HSL.
     }
   }
 
-  /* Optimize images for better performance */
-  img {
-    content-visibility: auto;
-  }
-
   /* Reduce blur effects for better performance */
   .blur-3xl {
     filter: blur(48px) !important;
-    will-change: filter;
   }
 
   /* Optimize transitions */

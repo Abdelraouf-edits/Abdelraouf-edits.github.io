@@ -25,7 +25,6 @@ const ReelCard = memo(({
   <div 
     key={index}
     className="group relative w-[260px] md:w-[320px] flex-shrink-0 h-full"
-    style={{ transform: 'translateZ(0)', backfaceVisibility: 'hidden' }}
   >
     {/* Optimized background glow - no blur */}
     <div className="absolute -inset-1 bg-gradient-to-b from-primary/10 to-primary/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -51,7 +50,6 @@ const ReelCard = memo(({
               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
               loading="lazy"
               decoding="async"
-              style={{ transform: 'translateZ(0)' }}
             />
             
             {/* Gradient Overlays */}
@@ -142,12 +140,13 @@ const Work = () => {
           end: () => `+=${getScrollAmount()}`,
           scrub: 0.5,
           pin: true,
+          anticipatePin: 1,
           fastScrollEnd: true,
           preventOverlaps: true,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const bar = document.getElementById('reels-progress-bar');
-            if (bar) bar.style.width = `${self.progress * 100}%`;
+            if (bar) bar.style.transform = `scaleX(${self.progress})`;
           }
         },
       });
@@ -181,7 +180,7 @@ const Work = () => {
             },
             opacity: 1, y: 0,
             duration: 0.8, stagger: 0.15,
-            ease: "power3.out", force3D: true,
+            ease: "power3.out",
           }
         );
       }
@@ -195,12 +194,13 @@ const Work = () => {
           end: () => `+=${getScrollAmount()}`,
           scrub: 0.5,
           pin: true,
+          anticipatePin: 1,
           fastScrollEnd: true,
           preventOverlaps: true,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const bar = document.getElementById('entertainment-progress-bar');
-            if (bar) bar.style.width = `${self.progress * 100}%`;
+            if (bar) bar.style.transform = `scaleX(${self.progress})`;
           },
         },
       });
@@ -211,7 +211,7 @@ const Work = () => {
     };
   }, []);
 
-  // Optimized GSAP Scroll Animations with force3D
+  // Entrance animations
   useEffect(() => {
     const ctx = gsap.context(() => {
       // Animate section title
@@ -234,7 +234,6 @@ const Work = () => {
             duration: 0.8,
             stagger: 0.15,
             ease: "power3.out",
-            force3D: true,
           }
         );
       }
@@ -261,7 +260,6 @@ const Work = () => {
             duration: 0.7,
             stagger: 0.12,
             ease: "power3.out",
-            force3D: true,
           }
         );
       }
@@ -286,7 +284,6 @@ const Work = () => {
             duration: 0.8,
             stagger: 0.15,
             ease: "power3.out",
-            force3D: true,
           }
         );
       }
@@ -310,7 +307,6 @@ const Work = () => {
             y: 0,
             duration: 0.8,
             ease: "power3.out",
-            force3D: true,
           }
         );
       }
@@ -374,7 +370,6 @@ const Work = () => {
             <div 
               key={index}
               className="group relative"
-              style={{ transform: 'translateZ(0)' }}
             >
               {/* Optimized background glow */}
 
@@ -400,8 +395,7 @@ const Work = () => {
                         className="w-full h-full object-cover transition-transform duration-400 group-hover:scale-105"
                         loading="lazy"
                         decoding="async"
-                        style={{ transform: 'translateZ(0)' }}
-                      />
+                                />
                       
                       {/* Gradient Overlays */}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-300" />
@@ -528,8 +522,8 @@ const Work = () => {
         <div className="my-8 w-full max-w-xs mx-auto h-0.5 bg-border rounded-full overflow-hidden">
           <div
             id="reels-progress-bar"
-            className="h-full bg-primary rounded-full"
-            style={{ width: '0%', transition: 'none' }}
+            className="h-full w-full origin-left bg-primary rounded-full"
+            style={{ transform: 'scaleX(0)', transition: 'none' }}
           />
         </div>
 
@@ -579,8 +573,8 @@ const Work = () => {
             <div className="mt-8 w-full max-w-xs mx-auto h-0.5 bg-border rounded-full overflow-hidden">
               <div
                 id="entertainment-progress-bar"
-                className="h-full bg-primary rounded-full"
-                style={{ width: '0%', transition: 'none' }}
+                className="h-full w-full origin-left bg-primary rounded-full"
+                style={{ transform: 'scaleX(0)', transition: 'none' }}
               />
             </div>
           )}
