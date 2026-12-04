@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import type { Plugin, ResolvedConfig } from "vite";
@@ -115,44 +115,54 @@ export default function streamableThumbnails(): Plugin {
       let bytesBefore = 0;
       let bytesAfter = 0;
 
-      const processOne = async (url: string) => {
-        const cacheFile = path.join(cacheDir, `${sha(url)}.img`);
-        let original: Buffer;
-        try {
-          original = await readFile(cacheFile);
-        } catch {
-          original = await download(url);
-        }
-
-        const image = sharp(original, { failOn: "error", limitInputPixels: 40_000_000 });
-        const { width = 0, height = 0 } = await image.metadata();
+      // Resizes one image completely in memory; throws if any step fails, before anything is emitted.
+      const resize = async (url: string, original: Buffer) => {
+        const { width = 0, height = 0 } = await sharp(original, { failOn: "error", limitInputPixels: 40_000_000 }).metadata();
         if (!width || !height) throw new Error("unreadable image");
-        // Only cache files that decoded, so a broken download is retried next time.
-        await writeFile(cacheFile, original);
 
         const name = path.basename(new URL(url).pathname).replace(/\.[a-z0-9]+$/i, "").replace(/[^a-z0-9_-]/gi, "") || sha(url, 8);
         const candidates = width >= height ? LANDSCAPE_WIDTHS : PORTRAIT_WIDTHS;
         const widths = candidates.filter((w) => w < width);
         if (widths.length === 0) widths.push(width);
 
-        const files: { url: string; width: number; size: number }[] = [];
+        const files: { fileName: string; width: number; data: Buffer }[] = [];
         for (const w of widths) {
-          const webp = await sharp(original).resize({ width: w }).webp(WEBP).toBuffer();
-          const fileName = `${OUTPUT_DIR}/${name}-${w}-${sha(webp, 8)}.webp`;
-          this.emitFile({ type: "asset", fileName, source: webp });
-          files.push({ url: `${config.base}${fileName}`, width: w, size: webp.length });
+          const data = await sharp(original, { failOn: "error" }).resize({ width: w }).webp(WEBP).toBuffer();
+          files.push({ fileName: `${OUTPUT_DIR}/${name}-${w}-${sha(data, 8)}.webp`, width: w, data });
         }
+        const [r, g, b] = await sharp(original, { failOn: "error" }).resize(1, 1, { fit: "fill" }).removeAlpha().raw().toBuffer();
+        return { files, color: toHex(r, g, b) };
+      };
 
-        const [r, g, b] = await sharp(original).resize(1, 1, { fit: "fill" }).removeAlpha().raw().toBuffer();
+      // Uses the cached download when it still resizes cleanly; otherwise (no cache, or a damaged
+      // entry) downloads again and caches the file only after it resized without errors.
+      const fetchAndResize = async (url: string) => {
+        const cacheFile = path.join(cacheDir, `${sha(url)}.img`);
+        const cached = await readFile(cacheFile).catch(() => null);
+        if (cached) {
+          const resized = await resize(url, cached).catch(() => null);
+          if (resized) return { original: cached as Buffer, resized };
+          await rm(cacheFile, { force: true });
+        }
+        const original = await download(url);
+        const resized = await resize(url, original);
+        await writeFile(cacheFile, original);
+        return { original, resized };
+      };
+
+      const processOne = async (url: string) => {
+        const { original, resized } = await fetchAndResize(url);
+        for (const file of resized.files) this.emitFile({ type: "asset", fileName: file.fileName, source: file.data });
+        const urlOf = (file: { fileName: string }) => `${config.base}${file.fileName}`;
         // Smallest file that is at least 480 px wide (or the largest) for browsers without srcset.
-        const fallback = files.find((f) => f.width >= 480) ?? files[files.length - 1];
+        const fallback = resized.files.find((f) => f.width >= 480) ?? resized.files[resized.files.length - 1];
         result[url] = {
-          src: fallback.url,
-          srcSet: files.map((f) => `${f.url} ${f.width}w`).join(", "),
-          color: toHex(r, g, b),
+          src: urlOf(fallback),
+          srcSet: resized.files.map((f) => `${urlOf(f)} ${f.width}w`).join(", "),
+          color: resized.color,
         };
         bytesBefore += original.length;
-        bytesAfter += fallback.size;
+        bytesAfter += fallback.data.length;
       };
 
       const queue = [...urls];
