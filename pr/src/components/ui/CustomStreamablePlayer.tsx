@@ -64,7 +64,9 @@ const CustomStreamablePlayer = ({ videoId, title, onLeaveViewport }: CustomStrea
               <div className="absolute -inset-2 bg-primary/20 rounded-full blur-xl group-hover:bg-primary/30 transition-all duration-500" />
               <div className="relative w-14 h-14 rounded-full overflow-hidden border-2 border-primary/30 group-hover:border-primary/50 transition-all duration-500 shadow-lg">
                 <img
-                  src="/abdo-pfp-refined.webp"
+                  src="/abdo-pfp-112.webp"
+                  width={56}
+                  height={56}
                   alt="Abdelraouf Alidrissi"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
