@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useRef, memo } from "react";
 import gsap from "gsap";
+import { prefersReducedMotion } from "@/lib/motion";
 
 const Hero = () => {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -11,6 +12,7 @@ const Hero = () => {
   const buttonsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (prefersReducedMotion()) return; // content stays visible, nothing moves
     const ctx = gsap.context(() => {
       // Set initial state
       gsap.set([subtitleRef.current, descRef.current, buttonsRef.current?.children], {

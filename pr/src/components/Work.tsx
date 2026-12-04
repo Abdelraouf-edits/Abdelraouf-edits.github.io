@@ -5,6 +5,7 @@ import CustomStreamablePlayer from "@/components/ui/CustomStreamablePlayer";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { projects, reels, entertainmentReels, type Video } from "@/data/videos";
+import { prefersReducedMotion } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -121,6 +122,7 @@ const Work = () => {
   };
 
   useEffect(() => {
+    if (prefersReducedMotion()) return; // content stays visible, nothing moves
     if (!reelsPinRef.current || !reelsContainerRef.current) return;
 
     const container = reelsContainerRef.current;
@@ -158,6 +160,7 @@ const Work = () => {
   }, []);
 
   useEffect(() => {
+    if (prefersReducedMotion()) return; // content stays visible, nothing moves
     if (!entertainmentPinRef.current || !entertainmentContainerRef.current) return;
 
     const container = entertainmentContainerRef.current;
@@ -213,6 +216,7 @@ const Work = () => {
 
   // Entrance animations
   useEffect(() => {
+    if (prefersReducedMotion()) return; // content stays visible, nothing moves
     const ctx = gsap.context(() => {
       // Animate section title
       if (titleRef.current) {
@@ -495,8 +499,8 @@ const Work = () => {
         </div>
         
         <div ref={reelsPinRef} className="relative">
-          <div className="flex items-center min-h-screen">
-            <div style={{ overflow: 'hidden', width: '100vw' }}>
+          <div className="reel-stage flex items-center min-h-screen">
+            <div className="reel-track" style={{ overflow: 'hidden', width: '100vw' }}>
               <div 
                 ref={reelsContainerRef}
                 className="flex gap-6 pr-8 will-change-transform"
@@ -519,7 +523,7 @@ const Work = () => {
           </div>
         </div>
 
-        <div className="my-8 w-full max-w-xs mx-auto h-0.5 bg-border rounded-full overflow-hidden">
+        <div className="reel-progress my-8 w-full max-w-xs mx-auto h-0.5 bg-border rounded-full overflow-hidden">
           <div
             id="reels-progress-bar"
             className="h-full w-full origin-left bg-primary rounded-full"
@@ -547,8 +551,8 @@ const Work = () => {
 
         {/* Pinned horizontal scroll wrapper */}
         <div ref={entertainmentPinRef}>
-          <div className="flex items-center min-h-screen">
-            <div style={{ overflow: 'hidden', width: '100vw' }}>
+          <div className="reel-stage flex items-center min-h-screen">
+            <div className="reel-track" style={{ overflow: 'hidden', width: '100vw' }}>
               <div
                 ref={entertainmentContainerRef}
                 className="flex gap-6 pr-8 will-change-transform"
@@ -570,7 +574,7 @@ const Work = () => {
 
           {/* Progress bar */}
           {entertainmentReels.length > 0 && (
-            <div className="mt-8 w-full max-w-xs mx-auto h-0.5 bg-border rounded-full overflow-hidden">
+            <div className="reel-progress mt-8 w-full max-w-xs mx-auto h-0.5 bg-border rounded-full overflow-hidden">
               <div
                 id="entertainment-progress-bar"
                 className="h-full w-full origin-left bg-primary rounded-full"

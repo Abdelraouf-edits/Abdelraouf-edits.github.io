@@ -149,15 +149,6 @@ All colors MUST be HSL.
 
   /* Optimize flex containers */
 
-  /* Reduce motion for accessibility */
-  @media (prefers-reduced-motion: reduce) {
-    * {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
-
   /* Reduce blur effects for better performance */
   .blur-3xl {
     filter: blur(48px) !important;
@@ -182,4 +173,31 @@ All colors MUST be HSL.
     .animate-float {
       animation-duration: 8s !important;
     }
-  }}
+  }
+  /* Reduced motion. Last in the file so it beats the .transition-all override above. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after,
+    .transition-all {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* Reels: no pinned scroll-jacking; swipe/scroll the row sideways instead. */
+    .reel-stage {
+      min-height: 0;
+    }
+    .reel-track {
+      width: auto !important;
+      overflow-x: auto !important;
+      overscroll-behavior-x: contain;
+      padding-bottom: 0.75rem;
+    }
+    .reel-progress {
+      display: none;
+    }
+  }
+}
